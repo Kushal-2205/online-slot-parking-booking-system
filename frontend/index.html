@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ParkNow— Login</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <main class="page-center">
+    <div class="card auth-card">
+      <div class="brand">Park<span>Now</span></div>
+
+      <h2>Welcome back</h2>
+      <p class="muted">Login as User or Admin to continue</p>
+
+      <form id="loginForm" class="form">
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" required />
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" required />
+        </div>
+
+        <div class="field inline">
+          <label for="role">Role</label>
+          <select id="role">
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+
+        <button id="loginBtn" class="btn primary" type="submit">Sign in</button>
+
+        <p class="muted small">
+          Don't have an account?
+          <a href="register.html">Create account</a>
+        </p>
+
+        <div id="message" class="message" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </main>
+
+  <script src="assets/script.js"></script>
+  <script>
+    // wire login on this page
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const role = document.getElementById('role').value;
+
+      const ok = await login({ email, password, role });
+      if (ok) {
+        // redirect based on role
+        if (role === 'admin') location.href = 'admin.html';
+        else location.href = 'dashboard.html';
+      }
+    });
+  </script>
+</body>
+</html>

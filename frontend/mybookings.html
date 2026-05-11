@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>My Bookings — ParkNow</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand small">Park<span>Now</span></div>
+    <nav>
+      <button class="btn ghost" onclick="location.href='dashboard.html'">Dashboard</button>
+      <button class="btn ghost" onclick="location.href='slots.html'">Slots</button>
+      <button class="btn danger" id="logoutBtn">Logout</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>My Bookings</h2>
+      <div id="bookingsList" class="cards-grid mt"></div>
+    </section>
+  </main>
+
+  <script src="assets/script.js"></script>
+  <script>
+    if (!isLoggedIn()) location.href = 'index.html';
+    document.getElementById('logoutBtn').onclick = () => { logout(); location.href = 'index.html'; };
+
+    async function loadBookings() {
+      const email = getCurrentUser();
+      const list = await apiGet(`/bookings/getByUser/${encodeURIComponent(email)}`).catch(()=>[]);
+      const container = document.getElementById('bookingsList');
+      container.innerHTML = '';
+      list.forEach(b => {
+        const el = document.createElement('article');
+        el.className = 'card';
+        el.innerHTML = `
+          <h3>Booking #${b.bookingid || b.id || '—'}</h3>
+          <p class="muted">Slot: ${b.slotid || b.slot || '—'} • From: ${b.fromTime || b.from || '—'}</p>
+          <p>To: ${b.toTime || b.to || '—'}</p>
+          <p>${escapeHtml(b.notes||'')}</p>
+          <div class="row-between mt">
+            <small class="muted">${b.status || ''}</small>
+            <div>
+              <button class="btn" onclick="endBooking(${b.bookingid || b.id})">End Booking</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(el);
+      });
+    }
+
+    async function endBooking(id){
+      if (!confirm('Mark booking as finished?')) return;
+      const ok = await apiGet(`/bookings/endBooking/${id}`).catch(()=>false);
+      showMessage(ok ? 'Booking ended.' : 'Failed to end booking', !ok);
+      if (ok) loadBookings();
+    }
+
+    loadBookings();
+  </script>
+</body>
+</html>

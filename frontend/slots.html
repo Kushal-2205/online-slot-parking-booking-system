@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Slots — ParkNow</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand small">Park<span>Now</span></div>
+    <nav>
+      <button class="btn ghost" onclick="location.href='dashboard.html'">Dashboard</button>
+      <button class="btn ghost" onclick="location.href='mybookings.html'">My Bookings</button>
+      <button class="btn danger" id="logoutBtn">Logout</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="row-between">
+        <h2>Available Slots</h2>
+        <input id="filter" placeholder="Filter by location or type" />
+      </div>
+      <div id="slotsGrid" class="cards-grid mt"></div>
+    </section>
+  </main>
+
+  <script src="assets/script.js"></script>
+  <script>
+    if (!isLoggedIn()) location.href = 'index.html';
+    document.getElementById('logoutBtn').onclick = () => { logout(); location.href = 'index.html'; };
+
+    async function loadSlots(){
+      const slots = await apiGet('/slots').catch(()=>[]);
+      const grid = document.getElementById('slotsGrid');
+      grid.innerHTML = '';
+      slots.forEach(s => {
+        const el = document.createElement('article');
+        el.className = 'card slot-card';
+        el.innerHTML = `
+          <h3>${escapeHtml(s.location || 'Location')}</h3>
+          <p class="muted">Slot ID: ${s.id || s.slotNo || '—'} • ${escapeHtml(s.type||'General')}</p>
+          <p>${escapeHtml(s.description || '')}</p>
+          <div class="row-between">
+            <small class="muted">Price: ${s.price || 'Free'}</small>
+            <div>
+              <button class="btn" onclick="startBooking(${s.id})">Book</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(el);
+      });
+    }
+
+    document.getElementById('filter').addEventListener('input', function(){
+      const q = this.value.toLowerCase();
+      document.querySelectorAll('#slotsGrid .slot-card').forEach(card=>{
+        card.style.display = (card.textContent.toLowerCase().includes(q)) ? '' : 'none';
+      });
+    });
+
+    loadSlots();
+  </script>
+</body>
+</html>

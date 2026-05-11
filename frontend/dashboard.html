@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard — ParkNow</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand small">Park<span>Now</span></div>
+    <nav>
+      <button class="btn ghost" id="viewSlotsBtn">View Slots</button>
+      <button class="btn ghost" id="myBookingsBtn">My Bookings</button>
+      <button class="btn danger" id="logoutBtn">Logout</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero card">
+      <h1 id="welcome">Hello</h1>
+      <p class="muted">Find & book parking slots nearby — fast and secure.</p>
+      <div class="actions">
+        <button class="btn primary" id="goSlots">Browse Slots</button>
+        <button class="btn" id="goBookings">My Bookings</button>
+      </div>
+    </section>
+
+    <section class="cards-grid" id="quickSlots">
+      <!-- small preview of slots will be injected -->
+    </section>
+  </main>
+
+  <script src="assets/script.js"></script>
+  <script>
+    if (!isLoggedIn()) location.href = 'index.html';
+    const userEmail = getCurrentUser();
+
+    // show welcome name (fetch fullname)
+    (async () => {
+      const name = await apiGet(`/users/getname/${encodeURIComponent(userEmail)}`).catch(()=>null);
+      document.getElementById('welcome').innerText = `Hello, ${name || userEmail}`;
+      loadQuickSlots();
+    })();
+
+    document.getElementById('logoutBtn').onclick = () => { logout(); location.href = 'index.html'; };
+    document.getElementById('viewSlotsBtn').onclick = () => location.href = 'slots.html';
+    document.getElementById('myBookingsBtn').onclick = () => location.href = 'mybookings.html';
+    document.getElementById('goSlots').onclick = () => location.href = 'slots.html';
+    document.getElementById('goBookings').onclick = () => location.href = 'mybookings.html';
+
+    async function loadQuickSlots() {
+      const slots = await apiGet('/slots').catch(()=>[]);
+      const container = document.getElementById('quickSlots');
+      container.innerHTML = '';
+      (slots.slice(0,6)).forEach(s => {
+        const card = document.createElement('article');
+        card.className = 'slot-card card small';
+        card.innerHTML = `
+          <h3>${escapeHtml(s.location || 'Location')}</h3>
+          <p class="muted">Slot: ${s.slotNo || s.id || '—'}</p>
+          <p>Type: ${s.type || 'General'}</p>
+          <div><button class="btn" onclick="startBooking(${s.id})">Book</button></div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    window.startBooking = function(slotId){
+      // pass slot via querystring
+      location.href = `book.html?slot=${slotId}`;
+    };
+  </script>
+</body>
+</html>

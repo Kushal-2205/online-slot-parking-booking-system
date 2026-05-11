@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sign Up — ParkNow</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <main class="page-center">
+    <div class="card auth-card">
+      <div class="brand">Park<span>Now</span></div>
+      <h2>Create account</h2>
+      <p class="muted">Register as a user to book parking slots</p>
+
+      <form id="signupForm" class="form">
+        <div class="field"><label>Full name</label><input id="fullname" required /></div>
+        <div class="field"><label>Email</label><input id="email" type="email" required /></div>
+        <div class="field"><label>Phone</label><input id="phone" required /></div>
+        <div class="field"><label>Password</label><input id="password" type="password" required /></div>
+
+        <button class="btn primary" type="submit">Sign up</button>
+        <p class="muted small">Already have an account? <a href="index.html">Sign in</a></p>
+        <div id="message" class="message" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </main>
+
+  <script src="assets/script.js"></script>
+  <script>
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const user = {
+        fullname: document.getElementById('fullname').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        password: document.getElementById('password').value
+      };
+
+      const ok = await signup(user);
+      showMessage(ok ? 'Account created. You can login now.' : 'Email already exists or error.', !ok);
+      if (ok) setTimeout(() => (location.href = 'index.html'), 1200);
+    });
+  </script>
+</body>
+</html>

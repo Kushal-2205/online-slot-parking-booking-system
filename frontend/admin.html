@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin — ParkNow</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand small">Park<span>Now</span></div>
+    <nav>
+      <button class="btn ghost" onclick="location.href='index.html'">Home</button>
+      <button class="btn danger" id="logoutBtn">Logout</button>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- ALL BOOKINGS -->
+    <section class="card">
+      <h2>All Bookings</h2>
+      <div id="allBookings" class="cards-grid"></div>
+    </section>
+
+    <!-- ADD SLOT -->
+    <section class="card mt">
+      <h2>Add Slot</h2>
+      <form id="addSlotForm" class="form">
+
+        <div class="field">
+          <label>Location ID</label>
+          <input id="slotLocation" type="number" required />
+        </div>
+
+        <div class="field">
+          <label>Slot Number</label>
+          <input id="slotNo" required />
+        </div>
+
+        <button class="btn primary" type="submit">Add Slot</button>
+
+        <div id="message" class="message"></div>
+      </form>
+    </section>
+
+  </main>
+
+  <script src="assets/script.js"></script>
+
+  <script>
+    // Logout
+    document.getElementById('logoutBtn').onclick = () => { 
+      logout(); 
+      location.href = 'index.html'; 
+    };
+
+    // Load All Bookings
+    async function loadAllBookings(){
+      const list = await apiGet('/bookings/allBookings').catch(()=>[]);
+      const root = document.getElementById('allBookings');
+      root.innerHTML = '';
+
+      list.forEach(b => {
+        const el = document.createElement('article');
+        el.className = 'card';
+        el.innerHTML = `
+          <h3>Booking #${b.bookingid}</h3>
+          <p class="muted">User: ${escapeHtml(b.userEmail || '—')}</p>
+          <p>Slot: ${b.slotid} • From: ${b.fromTime} • To: ${b.toTime}</p>
+        `;
+        root.appendChild(el);
+      });
+    }
+
+    // Add Slot
+    document.getElementById('addSlotForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const locationId = Number(document.getElementById('slotLocation').value);
+      const slotNo = document.getElementById('slotNo').value;
+
+      // Slot object FOLLOWING BACKEND FIELDS
+      const slot = {
+        slotid: locationId + "-" + slotNo,
+        locationid: locationId,
+        slotno: slotNo,
+        status: 0,
+        time: "0",
+        duration: 0
+      };
+
+      console.log("Sending Slot →", slot);
+
+      const ok = await apiPost('/slots/add', slot).catch(()=>false);
+
+      showMessage(ok ? "Slot added successfully!" : "Failed to add slot", !ok);
+
+      if (ok) document.getElementById('addSlotForm').reset();
+    });
+
+    loadAllBookings();
+  </script>
+
+</body>
+</html>

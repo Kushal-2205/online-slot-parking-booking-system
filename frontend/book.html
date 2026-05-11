@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Book Slot — ParkNow</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand small">Park<span>Now</span></div>
+    <nav>
+      <button class="btn ghost" onclick="location.href='slots.html'">Back to Slots</button>
+      <button class="btn danger" id="logoutBtn">Logout</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Confirm Booking</h2>
+      <form id="bookForm" class="form">
+        <div class="field">
+          <label>Slot ID</label>
+          <input id="slotId" readonly />
+        </div>
+        <div class="field">
+          <label>From (yyyy-mm-dd hh:mm)</label>
+          <input id="from" placeholder="2025-11-15 09:00" required />
+        </div>
+        <div class="field">
+          <label>To (yyyy-mm-dd hh:mm)</label>
+          <input id="to" placeholder="2025-11-15 11:00" required />
+        </div>
+        <div class="field">
+          <label>Notes (optional)</label>
+          <input id="notes" />
+        </div>
+
+        <button class="btn primary" type="submit">Confirm Booking</button>
+        <div id="message" class="message"></div>
+      </form>
+    </section>
+  </main>
+
+  <script src="assets/script.js"></script>
+
+  <script>
+    if (!isLoggedIn()) location.href = 'index.html';
+
+    document.getElementById('logoutBtn').onclick = () => { 
+        logout(); 
+        location.href = 'index.html'; 
+    };
+
+    // Read ?slot= from URL
+    const params = new URLSearchParams(location.search);
+    const slot = params.get('slot');
+    if (slot) document.getElementById('slotId').value = slot;
+
+    document.getElementById('bookForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const booking = {
+        slotid: Number(document.getElementById('slotId').value),
+        email: getCurrentUser(),
+        starttime: document.getElementById('from').value,
+        endtime: document.getElementById('to').value
+      };
+
+      const created = await apiPost('/bookings/add', booking).catch(()=>null);
+
+      if (created) {
+        showMessage('Booking confirmed!', false);
+        setTimeout(()=> location.href = 'mybookings.html', 1000);
+      } else {
+        showMessage('Failed to create booking. Try again.', true);
+      }
+    });
+  </script>
+
+</body>
+</html>
